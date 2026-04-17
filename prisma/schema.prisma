@@ -1,0 +1,348 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Visibility {
+  PUBLIC
+  INTERNAL
+  REGULATOR
+  DEMO_ONLY
+}
+
+enum IdentifierType {
+  QR_URL
+  UUID
+  SKU
+  BATCH
+  INTERNAL_REF
+}
+
+enum CompanyRole {
+  BRAND
+  SUPPLIER
+  MILL
+  MANUFACTURER
+  LOGISTICS
+  DISTRIBUTOR
+  REPAIR_PARTNER
+  RECYCLER
+  CERTIFIER
+}
+
+enum StageType {
+  MATERIAL_SOURCING
+  SPINNING
+  WEAVING
+  KNITTING
+  DYEING
+  CUT_MAKE_TRIM
+  ASSEMBLY
+  FINISHING
+  PACKAGING
+  QUALITY_ASSURANCE
+  DISTRIBUTION
+}
+
+enum TransportMode {
+  SEA
+  ROAD
+  RAIL
+  AIR
+}
+
+enum EvaluationType {
+  ENVIRONMENTAL
+  SOCIAL
+  HEALTH
+  ANIMAL
+  CIRCULARITY
+  COMPLIANCE
+}
+
+enum DocumentType {
+  CERTIFICATE
+  AUDIT
+  REPORT
+  CARE_GUIDE
+  MANUAL
+  DECLARATION
+}
+
+model Brand {
+  id                  String     @id @default(uuid())
+  name                String
+  slug                String     @unique
+  description         String?
+  website             String?
+  headquartersCountry String?
+  sustainabilityFocus String?
+  visibility          Visibility @default(PUBLIC)
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+  products            Product[]
+}
+
+model Product {
+  id                    String                 @id @default(uuid())
+  slug                  String                 @unique
+  name                  String
+  referenceCode         String                 @unique
+  summary               String
+  description           String
+  category              String
+  subcategory           String?
+  originCountry         String?
+  manufactureCountry    String?
+  packaging             String?
+  weightGrams           Int?
+  circularityStrategy   String?
+  environmentalSummary  String?
+  socialSummary         String?
+  healthSummary         String?
+  animalSummary         String?
+  sustainabilityScore   Int?
+  demoNotice            String?
+  qrPayload             String?
+  qrUrl                 String?
+  visibility            Visibility             @default(PUBLIC)
+  lastVerifiedAt        DateTime?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  brandId               String
+  brand                 Brand                  @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  images                ProductImage[]
+  identifiers           ProductIdentifier[]
+  compositionItems      ProductCompositionItem[]
+  supplyChainStages     SupplyChainStage[]
+  transportRecords      TransportRecord[]
+  evaluations           Evaluation[]
+  productCertifications ProductCertification[]
+  distributionRecords   DistributionRecord[]
+  usageInfo             UsageInfo?
+  careInstructions      CareInstruction[]
+  repairServiceRecords  RepairServiceRecord[]
+  endOfLifeRecord       EndOfLifeRecord?
+  recyclingRecord       RecyclingRecord?
+  documentAttachments   DocumentAttachment[]
+  passportAccessRecords PassportAccessRecord[]
+}
+
+model ProductImage {
+  id        String   @id @default(uuid())
+  productId String
+  url       String
+  altText   String
+  position  Int      @default(0)
+  isPrimary Boolean  @default(false)
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductIdentifier {
+  id         String         @id @default(uuid())
+  productId  String
+  type       IdentifierType
+  value      String
+  issuer     String?
+  isPrimary  Boolean        @default(false)
+  visibility Visibility     @default(PUBLIC)
+  product    Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductCompositionItem {
+  id                 String     @id @default(uuid())
+  productId          String
+  material           String
+  percentage         Int
+  originCountry      String?
+  recycledContentPct Int?
+  certifiedOrganic   Boolean    @default(false)
+  notes              String?
+  visibility         Visibility @default(PUBLIC)
+  product            Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Company {
+  id          String              @id @default(uuid())
+  name        String
+  slug        String              @unique
+  role        CompanyRole
+  country     String
+  city        String?
+  description String?
+  website     String?
+  visibility  Visibility          @default(PUBLIC)
+  stages      SupplyChainStage[]
+  repairs     RepairServiceRecord[]
+}
+
+model SupplyChainStage {
+  id                 String     @id @default(uuid())
+  productId          String
+  actorId            String?
+  stageType          StageType
+  title              String
+  description        String
+  country            String
+  city               String?
+  sequence           Int
+  energyNotes        String?
+  waterNotes         String?
+  certificationNotes String?
+  startedAt          DateTime?
+  completedAt        DateTime?
+  visibility         Visibility @default(PUBLIC)
+  product            Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  actor              Company?   @relation(fields: [actorId], references: [id], onDelete: SetNull)
+}
+
+model TransportRecord {
+  id             String        @id @default(uuid())
+  productId      String
+  mode           TransportMode
+  origin         String
+  destination    String
+  sequence       Int
+  distanceKm     Int?
+  emissionsKgCo2 Float?
+  description    String?
+  visibility     Visibility    @default(PUBLIC)
+  product        Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Evaluation {
+  id          String         @id @default(uuid())
+  productId   String
+  type        EvaluationType
+  score       Int?
+  metricLabel String?
+  metricValue String?
+  summary     String
+  methodology String?
+  visibility  Visibility     @default(PUBLIC)
+  product     Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Certification {
+  id          String                 @id @default(uuid())
+  name        String
+  code        String?
+  issuer      String
+  description String?
+  website     String?
+  visibility  Visibility             @default(PUBLIC)
+  products    ProductCertification[]
+}
+
+model ProductCertification {
+  id              String        @id @default(uuid())
+  productId       String
+  certificationId String
+  scope           String?
+  note            String?
+  certifiedAt     DateTime?
+  expiresAt       DateTime?
+  visibility      Visibility    @default(PUBLIC)
+  product         Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  certification   Certification @relation(fields: [certificationId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, certificationId])
+}
+
+model DistributionRecord {
+  id            String     @id @default(uuid())
+  productId     String
+  channel       String
+  market        String
+  region        String?
+  packagingType String?
+  note          String?
+  launchedAt    DateTime?
+  visibility    Visibility @default(PUBLIC)
+  product       Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model UsageInfo {
+  id                  String     @id @default(uuid())
+  productId           String     @unique
+  intendedUse         String
+  wearLifeExpectation String?
+  careSummary         String?
+  fitNotes            String?
+  safetyNotes         String?
+  visibility          Visibility @default(PUBLIC)
+  product             Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model CareInstruction {
+  id          String     @id @default(uuid())
+  productId   String
+  label       String
+  instruction String
+  sortOrder   Int        @default(0)
+  visibility  Visibility @default(PUBLIC)
+  product     Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model RepairServiceRecord {
+  id             String     @id @default(uuid())
+  productId      String
+  partnerId      String?
+  serviceType    String
+  summary        String
+  region         String?
+  turnaroundDays Int?
+  availability   String?
+  visibility     Visibility @default(PUBLIC)
+  product        Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  partner        Company?   @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+}
+
+model EndOfLifeRecord {
+  id                 String     @id @default(uuid())
+  productId          String     @unique
+  summary            String
+  takeBackProgram    String?
+  materialSeparation String?
+  landfillAvoidance  String?
+  visibility         Visibility @default(PUBLIC)
+  product            Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model RecyclingRecord {
+  id                 String     @id @default(uuid())
+  productId          String     @unique
+  recycledContentPct Int?
+  recyclablePct      Int?
+  primaryRoute       String
+  sortingGuidance    String
+  note               String?
+  visibility         Visibility @default(PUBLIC)
+  product            Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model DocumentAttachment {
+  id         String       @id @default(uuid())
+  productId  String
+  title      String
+  type       DocumentType
+  url        String
+  summary    String?
+  visibility Visibility   @default(PUBLIC)
+  product    Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model PassportAccessRecord {
+  id              String     @id @default(uuid())
+  productId       String
+  stakeholderType String
+  accessLevel     String
+  note            String?
+  visibility      Visibility @default(INTERNAL)
+  product         Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+}

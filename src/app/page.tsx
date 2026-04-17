@@ -1,65 +1,97 @@
-import Image from "next/image";
+import { Badge } from "@/components/ui/badge";
+import { Container } from "@/components/ui/container";
+import { SectionCard } from "@/components/ui/section-card";
+import { SectionHeading } from "@/components/ui/section-heading";
+import { StatBlock } from "@/components/ui/stat-block";
+import { ProductCard } from "@/features/products/product-card";
+import { productService } from "@/server/services/product-service";
+import { Globe2, Leaf, Package2, ScanLine } from "lucide-react";
+import Link from "next/link";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const featuredProducts = await productService.getFeaturedProducts();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="space-y-20 py-10 sm:py-14">
+      <Container>
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div className="space-y-8">
+            <Badge tone="accent">Textile Digital Product Passport</Badge>
+            <div className="space-y-6">
+              <h1 className="max-w-4xl text-5xl font-semibold tracking-tight text-ink-950 sm:text-6xl lg:text-7xl">
+                Beautiful textile transparency, structured for real product growth.
+              </h1>
+              <p className="max-w-2xl text-lg leading-8 text-ink-600">
+                A production-structured platform for QR-linked textile passports with lifecycle data, composition, traceability,
+                circularity, care, repair, and end-of-life guidance.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <Link href="/products" className="rounded-full bg-forest-900 px-6 py-3 text-sm font-medium text-white transition hover:bg-forest-700">
+                Browse products
+              </Link>
+              <Link href="/about" className="rounded-full border border-sand-300 px-6 py-3 text-sm font-medium text-ink-800 transition hover:bg-white">
+                Learn about DPP
+              </Link>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <StatBlock label="Products" value="8" helper="Rich textile passports ready to browse" />
+              <StatBlock label="Lifecycle modules" value="11" helper="From composition to recycling" />
+              <StatBlock label="Tech foundation" value="Clean" helper="Next.js, Prisma, PostgreSQL, Zod" />
+            </div>
+          </div>
+          <SectionCard className="overflow-hidden bg-ink-950 text-white">
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[
+                { icon: ScanLine, title: "QR identity", description: "Each garment is linked to a stable public passport URL and QR payload." },
+                { icon: Globe2, title: "Traceability", description: "Supply chain stages, transport movements, and actor notes are modeled." },
+                { icon: Leaf, title: "Sustainability", description: "Environmental, social, health, animal, and circularity metrics are surfaced." },
+                { icon: Package2, title: "Circular services", description: "Care, repair, modification, recycling, and end-of-life guidance are included." },
+              ].map((item) => (
+                <div key={item.title} className="rounded-[24px] border border-white/10 bg-white/5 p-5">
+                  <item.icon className="h-6 w-6 text-emerald-300" />
+                  <h2 className="mt-4 text-xl font-semibold">{item.title}</h2>
+                  <p className="mt-2 text-sm leading-7 text-white/75">{item.description}</p>
+                </div>
+              ))}
+            </div>
+          </SectionCard>
+        </div>
+      </Container>
+
+      <Container className="space-y-8">
+        <SectionHeading
+          eyebrow="Featured passports"
+          title="Stakeholder-ready examples"
+          description="Garments with realistic product imagery, lifecycle sections, trust scores, and downstream circularity information."
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+          {featuredProducts.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </Container>
+
+      <Container>
+        <SectionCard className="grid gap-6 lg:grid-cols-3">
+          <div className="lg:col-span-1">
+            <SectionHeading eyebrow="Why DPP matters" title="A passport that can evolve with the product" />
+          </div>
+          <div className="grid gap-4 lg:col-span-2 md:grid-cols-3">
+            {[
+              "Public product identity with extensible stakeholder access controls.",
+              "Structured lifecycle data for composition, sourcing, production, transport, care, and recovery.",
+              "Admin-ready architecture so business, regulator, and supplier workflows can be added later.",
+            ].map((text) => (
+              <div key={text} className="rounded-3xl border border-sand-200 bg-sand-50/70 p-5 text-sm leading-7 text-ink-700">
+                {text}
+              </div>
+            ))}
+          </div>
+        </SectionCard>
+      </Container>
     </div>
   );
 }
